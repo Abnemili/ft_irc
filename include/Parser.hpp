@@ -1,0 +1,15 @@
+#pragma once
+#include <string>
+#include <vector>
+
+struct Message {
+    std::string              prefix;
+    std::string              command;
+    std::vector<std::string> params;
+};
+
+class Parser {
+public:
+    // Parse one IRC line (without \r\n) into a Message
+    static Message parse(const std::string &line);
+};
