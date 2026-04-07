@@ -2,7 +2,6 @@
 #include "Client.hpp"
 #include "Channel.hpp"
 #include "Replies.hpp"
-#include "Commands.hpp"
 
 void cmdPrivmsg(Server &srv, Client *c, const std::vector<std::string> &p) {
     if (p.size()<2) { srv.sendNum(c,ERR_NEEDMOREPARAMS,"PRIVMSG :Not enough params"); return; }

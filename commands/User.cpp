@@ -1,6 +1,5 @@
 #include "Server.hpp"
 #include "Client.hpp"
-#include "Commands.hpp"
 #include "Replies.hpp"
 
 void cmdUser(Server &srv, Client *c, const std::vector<std::string> &p) {
