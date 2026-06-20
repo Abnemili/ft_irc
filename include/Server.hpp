@@ -16,12 +16,15 @@ public:
     ~Server();
     void run();
 
-    // Public helpers used by command files
-    void    sendNum(Client *c, const std::string &num, const std::string &rest);
-    void    sendRaw(int fd, const std::string &msg);
-    void    broadcastChannel(Channel *ch, const std::string &msg, Client *exclude = NULL);
-    void    sendNames(Client *c, Channel *ch);
-    void    tryRegister(Client *c);
+    // ── Helpers used by command files ──
+    void sendNum(Client *c, const std::string &num, const std::string &rest);
+    void sendRaw(int fd, const std::string &msg);
+    void broadcastChannel(Channel *ch, const std::string &msg, Client *exclude = NULL);
+    void sendNames(Client *c, Channel *ch);
+    void tryRegister(Client *c);
+    void removeClient(int fd);
+    void removeChannelIfEmpty(const std::string &name);
+
 
     Channel *getOrCreateChannel(const std::string &name);
     Channel *findChannel(const std::string &name);
@@ -31,12 +34,12 @@ public:
     const std::string &getPassword() const { return _password; }
 
 private:
-    int                             _port;
-    int                             _serverFd;
-    std::string                     _password;
-    std::vector<pollfd>             _pollfds;
-    std::map<int, Client *>         _clients;
-    std::map<std::string, Channel*> _channels;
+    int                              _port;
+    int                              _serverFd;
+    std::string                      _password;
+    std::vector<pollfd>              _pollfds;
+    std::map<int, Client *>          _clients;
+    std::map<std::string, Channel *> _channels;
 
     void _acceptClient();
     void _handleClient(int fd);

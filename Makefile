@@ -7,6 +7,7 @@ SRCS = main.cpp \
        src/Client.cpp \
        src/Channel.cpp \
        src/Parser.cpp \
+       src/Helpers.cpp \
        commands/Pass.cpp \
        commands/Nick.cpp \
        commands/User.cpp \
@@ -16,7 +17,8 @@ SRCS = main.cpp \
        commands/Kick.cpp \
        commands/Invite.cpp \
        commands/Topic.cpp \
-       commands/Mode.cpp
+       commands/Mode.cpp \
+       commands/Misc.cpp
 
 OBJS = $(SRCS:.cpp=.o)
 INCS = -I include
