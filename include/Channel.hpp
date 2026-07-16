@@ -1,50 +1,49 @@
-#pragma once
+#ifndef CHANNEL_HPP
+#define CHANNEL_HPP
+
 #include <string>
 #include <set>
 
 class Client;
 
-class Channel {
-public:
-    Channel(const std::string &name);
-    ~Channel();
-
-    const std::string &getName()  const { return _name; }
-    const std::string &getTopic() const { return _topic; }
-    const std::string &getKey()   const { return _key; }
-    int  getLimit() const { return _limit; }
-
-    bool hasClient(Client *c)   const;
-    bool isOperator(Client *c)  const;
-    bool isInvited(Client *c)   const;
-
-    void addClient(Client *c);
-    void removeClient(Client *c);
-    void addOperator(Client *c);
-    void removeOperator(Client *c);
-    void addInvite(Client *c);
-
-    void setTopic(const std::string &t) { _topic = t; }
-    void setKey(const std::string &k)   { _key = k; }
-    void setLimit(int l)                { _limit = l; }
-    void setInviteOnly(bool v)          { _inviteOnly = v; }
-    void setTopicRestricted(bool v)     { _topicRestricted = v; }
-
-    bool isInviteOnly()       const { return _inviteOnly; }
-    bool isTopicRestricted()  const { return _topicRestricted; }
-    bool isEmpty()            const { return _clients.empty(); }
-    int  clientCount()        const { return (int)_clients.size(); }
-
-    const std::set<Client*> &getClients() const { return _clients; }
-
-private:
-    std::string     _name;
-    std::string     _topic;
-    std::string     _key;
-    int             _limit;
-    bool            _inviteOnly;
-    bool            _topicRestricted;
-    std::set<Client*> _clients;
-    std::set<Client*> _operators;
-    std::set<Client*> _invited;
+class Channel
+{
+	private :
+		std::string name;
+		std::string topic;
+		std::string key;
+		int	limit;
+		bool inviteOnly;
+		bool topicRestriction;
+		std::set<Client*> clients;
+		std::set<Client*> operators;
+		std::set<Client*> invited;
+	public :
+		Channel(const std::string &name);
+		~Channel();
+		bool hasClient(Client *c) const;
+		bool isOperator(Client *c) const;
+		bool isInvited(Client *c) const;
+		void addClient(Client *c);
+		void removeClient(Client *c);
+		void addOperator(Client *c);
+		void removeOperator(Client *c);
+		void addInvite(Client *c);
+		void removeInvite(Client *c);
+		const std::string &getName() const;
+		void setTopic(const std::string &t);
+		const std::string &getTopic() const;
+		void setKey(const std::string &k);
+		const std::string &getKey() const;
+		void setLimit(int l);
+		int getLimit() const;
+		void setInviteOnly(bool v);
+		bool isInviteOnly() const;
+		void setTopicRestricted(bool v);
+		bool isTopicRestricted() const;
+		bool isEmpty() const;
+		int clientCount() const;
+		const std::set<Client*> &getClients() const;
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CLIENT_HPP
+#define CLIENT_HPP
 #include <string>
 
 enum ClientState { HANDSHAKE, REGISTERED };
@@ -35,3 +36,5 @@ private:
     ClientState _state;
     bool        _authenticated;
 };
+
+#endif

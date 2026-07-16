@@ -1,20 +1,38 @@
-#include "Server.hpp"
-#include "Client.hpp"
-#include "Channel.hpp"
+#include "Commands.hpp"
 #include "Replies.hpp"
 
-void cmdPrivmsg(Server &srv, Client *c, const std::vector<std::string> &p) {
-    if (p.size()<2) { srv.sendNum(c,ERR_NEEDMOREPARAMS,"PRIVMSG :Not enough params"); return; }
-    const std::string &target = p[0];
-    std::string msg = ":"+c->getPrefix()+" PRIVMSG "+target+" :"+p[1]+"\r\n";
-    if (target[0]=='#'||target[0]=='&') {
-        Channel *ch = srv.findChannel(target);
-        if (!ch)               { srv.sendNum(c,ERR_NOSUCHCHANNEL,target+" :No such channel"); return; }
-        if (!ch->hasClient(c)) { srv.sendNum(c,ERR_CANNOTSENDTOCHAN,target+" :Cannot send"); return; }
-        srv.broadcastChannel(ch, msg, c);
-    } else {
-        Client *dest = srv.findByNick(target);
-        if (!dest) { srv.sendNum(c,ERR_NOSUCHNICK,target+" :No such nick"); return; }
-        srv.sendRaw(dest->getFd(), msg);
-    }
+void cmdPrivmsg(Server &s, Client *c, const std::vector<std::string> &param)
+{
+	if (param.size() < 2)
+	{
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "not enough parameters!");
+		return ;
+	}
+	std::string msg = ":" + c->getPrefix() + " PRIVMSG " + param[0] + " :" + param[1] + "\r\n";
+	std::string recv = param[0];
+	if (recv[0] == '#' || recv[0] == '&')
+	{
+		Channel *chan = s.findChannel(recv);
+		if (!chan)
+		{
+			s.sendNum(c, ERR_NOSUCHCHANNEL, "channel not found!");
+			return ;
+		}
+		if (!chan->hasClient(c))
+		{
+			s.sendNum(c, ERR_CANNOTSENDTOCHAN, "can't send in this channel!");
+			return ;
+		}
+		s.broadcastChannel(chan, msg, c);
+	}
+	else
+	{
+		Client *target = s.findByNick(recv);
+		if (!target)
+		{
+			s.sendNum(c, ERR_NOSUCHNICK, "Client not found!");
+			return ;
+		}
+		s.sendRaw(target->getFd(), msg);
+	}
 }

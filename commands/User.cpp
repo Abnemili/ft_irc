@@ -1,11 +1,19 @@
-#include "Server.hpp"
-#include "Client.hpp"
+#include "Commands.hpp"
 #include "Replies.hpp"
 
-void cmdUser(Server &srv, Client *c, const std::vector<std::string> &p) {
-    if (c->isRegistered()) { srv.sendNum(c, ERR_ALREADYREGISTERED, ":Already registered"); return; }
-    if (p.size() < 4)      { srv.sendNum(c, ERR_NEEDMOREPARAMS, "USER :Not enough params"); return; }
-    c->setUser(p[0]);
-    c->setRealname(p[3]);
-    srv.tryRegister(c);
+void cmdUser(Server &s, Client *c, const std::vector<std::string> &param)
+{
+	if (c->isRegistered())
+    {
+        s.sendNum(c, ERR_ALREADYREGISTRED, "Client Alreasy registered!");
+        return ;
+    }
+    if (param.size() < 4)
+    {
+        s.sendNum(c, ERR_NEEDMOREPARAMS, "Not enough parameters!");
+        return ;
+    }
+    c->setUser(param[0]);
+    c->setRealname(param[3]);
+    s.tryRegister(c);
 }

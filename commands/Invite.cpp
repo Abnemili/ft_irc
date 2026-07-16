@@ -1,20 +1,44 @@
-#include "Server.hpp"
-#include "Client.hpp"
-#include "Channel.hpp"
-#include "Replies.hpp"
 #include "Commands.hpp"
+#include "Replies.hpp"
 
-
-void cmdInvite(Server &srv, Client *c, const std::vector<std::string> &p) {
-    if (p.size()<2) { srv.sendNum(c,ERR_NEEDMOREPARAMS,"INVITE :Not enough params"); return; }
-    Channel *ch = srv.findChannel(p[1]);
-    if (!ch)               { srv.sendNum(c,ERR_NOSUCHCHANNEL,p[1]+" :No such channel"); return; }
-    if (!ch->hasClient(c)) { srv.sendNum(c,ERR_NOTONCHANNEL,p[1]+" :Not on channel"); return; }
-    if (!ch->isOperator(c)){ srv.sendNum(c,ERR_CHANOPRIVSNEEDED,p[1]+" :Not operator"); return; }
-    Client *target = srv.findByNick(p[0]);
-    if (!target) { srv.sendNum(c,ERR_NOSUCHNICK,p[0]+" :No such nick"); return; }
-    if (ch->hasClient(target)) { srv.sendNum(c,ERR_USERONCHANNEL,p[0]+" "+p[1]+" :already on channel"); return; }
-    ch->addInvite(target);
-    srv.sendNum(c, RPL_INVITING, p[0]+" "+p[1]);
-    srv.sendRaw(target->getFd(), ":"+c->getPrefix()+" INVITE "+p[0]+" :"+p[1]+"\r\n");
+void cmdInvite(Server &s, Client *c, const std::vector<std::string> &param)
+{
+    if (param.size() < 2)
+    {
+        s.sendNum(c, ERR_NEEDMOREPARAMS, "not enough parameters!");
+        return ;
+    }
+    std::string nickname = param[0];
+    Client *target = s.findByNick(nickname);
+    if (!target)
+    {
+        s.sendNum(c, ERR_NOSUCHNICK, "client not found!");
+        return ;
+    }
+    std::string ch_name = param[1];
+    Channel *chan = s.findChannel(ch_name);
+    if (!chan)
+    {
+        s.sendNum(c, ERR_NOSUCHCHANNEL, "channel not found!");
+        return ;
+    }
+    if (!chan->hasClient(c))
+    {
+        s.sendNum(c, ERR_NOTONCHANNEL, "you're not in channel!");
+        return ;
+    }
+    if (!chan->isOperator(c))
+    {
+        s.sendNum(c, ERR_CHANOPRIVSNEEDED, "you need to be an operator!");
+        return ;
+    }
+    if (chan->hasClient(target))
+    {
+        s.sendNum(c, ERR_USERONCHANNEL, "user already in channel!");
+        return ;
+    }
+    chan->addInvite(target);
+    s.sendNum(c, RPL_INVITING, "you invited " + nickname + "in" + ch_name);
+    std::string msg = ":" + c->getPrefix() + " INVITE " + nickname + " :" + ch_name + "\r\n";
+    s.sendRaw(target->getFd(), msg);
 }

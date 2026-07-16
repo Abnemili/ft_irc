@@ -2,7 +2,6 @@
 #include "Parser.hpp"
 #include "Replies.hpp"
 #include "Commands.hpp"
-#include "Helpers.hpp"
 #include <iostream>
 #include <cstring>
 #include <cerrno>
@@ -11,17 +10,17 @@
 #include <netinet/in.h>
 #include <csignal>
 
-static bool s_running = true;
-static void sigHandler(int) { s_running = false; }
+static bool g_running = true;
+static void sigHandler(int) { g_running = false; }
 
-// ─── Lifecycle ───────────────────────────────────────────────────────────────
+// ─── Constructor / Destructor ─────────────────────────────────────────────────
 
 Server::Server(int port, const std::string &password)
     : _port(port), _serverFd(-1), _password(password)
 {
-    signal(SIGINT,  sigHandler);  // Ctrl+C shuts down cleanly
-    signal(SIGTERM, sigHandler);  // OS termination shuts down cleanly
-    signal(SIGPIPE, SIG_IGN);     // never crash on a dead client socket
+    signal(SIGINT,  sigHandler);
+    signal(SIGTERM, sigHandler);
+    signal(SIGPIPE, SIG_IGN);
 
     _serverFd = socket(AF_INET, SOCK_STREAM, 0);
     if (_serverFd < 0)
@@ -44,9 +43,12 @@ Server::Server(int port, const std::string &password)
 
     pollfd pfd = { _serverFd, POLLIN, 0 };
     _pollfds.push_back(pfd);
+
+    std::cout << "[server] port " << _port << "\n";
 }
 
-Server::~Server() {
+Server::~Server()
+{
     for (std::map<int, Client *>::iterator it = _clients.begin(); it != _clients.end(); ++it)
         delete it->second;
     for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
@@ -54,16 +56,20 @@ Server::~Server() {
     close(_serverFd);
 }
 
-// ─── Main loop ───────────────────────────────────────────────────────────────
+// ─── Main loop ────────────────────────────────────────────────────────────────
 
-void Server::run() {
-    while (s_running) {
+void Server::run()
+{
+    while (g_running)
+    {
         int ret = poll(&_pollfds[0], _pollfds.size(), 100);
-        if (ret < 0) {
+        if (ret < 0)
+        {
             if (errno == EINTR) continue;
             break;
         }
-        for (size_t i = 0; i < _pollfds.size(); ++i) {
+        for (size_t i = 0; i < _pollfds.size(); ++i)
+        {
             if (!(_pollfds[i].revents & POLLIN)) continue;
             if (_pollfds[i].fd == _serverFd)
                 _acceptClient();
@@ -74,11 +80,13 @@ void Server::run() {
     std::cout << "\n[server] shutdown\n";
 }
 
-// ─── Connection handling ─────────────────────────────────────────────────────
+// ─── Connection management ────────────────────────────────────────────────────
 
-void Server::_acceptClient() {
+void Server::_acceptClient()
+{
     sockaddr_in addr;
     socklen_t   len = sizeof(addr);
+
     int fd = accept(_serverFd, (sockaddr *)&addr, &len);
     if (fd < 0) return;
 
@@ -91,41 +99,54 @@ void Server::_acceptClient() {
     std::cout << "[+] fd=" << fd << "\n";
 }
 
-void Server::_removeClient(int fd) {
+void Server::_removeClient(int fd)
+{
     std::map<int, Client *>::iterator ci = _clients.find(fd);
     if (ci == _clients.end()) return;
+
     Client *c = ci->second;
 
-    for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ) {
+    for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end();)
+    {
         Channel *ch = it->second;
-        if (ch->hasClient(c)) {
+        if (ch->hasClient(c))
+        {
             broadcastChannel(ch, ":" + c->getPrefix() + " QUIT :disconnected\r\n", c);
             ch->removeClient(c);
         }
         if (ch->isEmpty()) { delete ch; _channels.erase(it++); }
-        else ++it;
+        else                ++it;
     }
 
-    for (size_t i = 0; i < _pollfds.size(); ++i) {
-        if (_pollfds[i].fd == fd) { _pollfds.erase(_pollfds.begin() + i); break; }
+    for (size_t i = 0; i < _pollfds.size(); ++i)
+    {
+        if (_pollfds[i].fd == fd)
+        {
+            _pollfds.erase(_pollfds.begin() + i);
+            break;
+        }
     }
+
     close(fd);
     delete c;
     _clients.erase(ci);
     std::cout << "[-] fd=" << fd << "\n";
 }
 
-void Server::_handleClient(int fd) {
+void Server::_handleClient(int fd)
+{
     char buf[512];
-    int n = recv(fd, buf, sizeof(buf) - 1, 0);
+    int  n = recv(fd, buf, sizeof(buf) - 1, 0);
     if (n <= 0) { _removeClient(fd); return; }
 
-    Client *c = _clients[fd];
+    Client      *c    = _clients[fd];
+    std::string &rbuf = c->getBufferRef();
+
     c->appendBuffer(std::string(buf, n));
 
-    std::string &rbuf = c->getBufferRef();
     size_t pos;
-    while ((pos = rbuf.find('\n')) != std::string::npos) {
+    while ((pos = rbuf.find('\n')) != std::string::npos)
+    {
         std::string line = rbuf.substr(0, pos);
         rbuf.erase(0, pos + 1);
         if (!line.empty())
@@ -133,27 +154,46 @@ void Server::_handleClient(int fd) {
     }
 }
 
-// ─── Dispatch ────────────────────────────────────────────────────────────────
+// ─── Dispatch ─────────────────────────────────────────────────────────────────
 
-void Server::_dispatch(Client *c, const Message &msg) {
+void Server::_dispatch(Client *c, const Message &msg)
+{
     if (msg.command.empty()) return;
 
-    const std::string &cmd = msg.command;
-    const std::vector<std::string> &p = msg.params;
+    std::cout << "[fd=" << c->getFd() << "] " << msg.command;
+    for (size_t i = 0; i < msg.params.size(); ++i)
+        std::cout << " " << msg.params[i];
+    std::cout << "\n";
 
-    // commands allowed before registration
+    const std::string              &cmd = msg.command;
+    const std::vector<std::string> &p   = msg.params;
+
+    // pre-registration commands
     if (cmd == "PASS") { cmdPass(*this, c, p); return; }
     if (cmd == "NICK") { cmdNick(*this, c, p); return; }
     if (cmd == "USER") { cmdUser(*this, c, p); return; }
-    if (cmd == "PING") { cmdPing(*this, c, p); return; }
-    if (cmd == "QUIT") { cmdQuit(*this, c, p); return; }
     if (cmd == "PONG") return;
+    if (cmd == "QUIT")
+    {
+        sendRaw(c->getFd(), "ERROR :Closing\r\n");
+        _removeClient(c->getFd());
+        return;
+    }
+    if (cmd == "PING")
+    {
+        std::string token = p.empty() ? std::string(SERVER_NAME) : p[0];
+        sendRaw(c->getFd(), ":" SERVER_NAME " PONG " SERVER_NAME " :" + token + "\r\n");
+        return;
+    }
 
-    if (!c->isRegistered()) {
+    // registration gate
+    if (!c->isRegistered())
+    {
         sendNum(c, ERR_NOTREGISTERED, "* :You have not registered");
         return;
     }
 
+    // registered-only commands
     if      (cmd == "JOIN")    cmdJoin(*this, c, p);
     else if (cmd == "PART")    cmdPart(*this, c, p);
     else if (cmd == "PRIVMSG") cmdPrivmsg(*this, c, p);
@@ -162,33 +202,67 @@ void Server::_dispatch(Client *c, const Message &msg) {
     else if (cmd == "INVITE")  cmdInvite(*this, c, p);
     else if (cmd == "TOPIC")   cmdTopic(*this, c, p);
     else if (cmd == "MODE")    cmdMode(*this, c, p);
-    else if (cmd == "NAMES")   cmdNames(*this, c, p);
-    else if (cmd == "WHO")     cmdWho(*this, c, p);
+    else if (cmd == "NAMES")
+    {
+        if (!p.empty())
+        {
+            Channel *ch = findChannel(p[0]);
+            if (ch) sendNames(c, ch);
+        }
+    }
+    else if (cmd == "WHO")
+    {
+        if (!p.empty())
+        {
+            Channel *ch = findChannel(p[0]);
+            if (ch)
+            {
+                const std::set<Client *> &m = ch->getClients();
+                for (std::set<Client *>::const_iterator it = m.begin(); it != m.end(); ++it)
+                {
+                    std::string flags = ch->isOperator(*it) ? " H@ " : " H ";
+                    sendRaw(c->getFd(),
+                        ":" SERVER_NAME " 352 " + c->getNick() + " " +
+                        ch->getName() + " " + (*it)->getUser() +
+                        " localhost " SERVER_NAME " " + (*it)->getNick() +
+                        flags + ":0 " + (*it)->getRealname() + "\r\n");
+                }
+                sendRaw(c->getFd(),
+                    ":" SERVER_NAME " 315 " + c->getNick() + " " + p[0] + " :End of WHO\r\n");
+            }
+        }
+    }
     else
         sendNum(c, ERR_UNKNOWNCOMMAND, c->getNick() + " " + cmd + " :Unknown command");
 }
 
-// ─── Shared helpers used across command files ───────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
-void Server::sendNum(Client *c, const std::string &num, const std::string &rest) {
+void Server::sendNum(Client *c, const std::string &num, const std::string &rest)
+{
     std::string msg = ":" SERVER_NAME " " + num + " " + c->getNick() + " " + rest + "\r\n";
     ::send(c->getFd(), msg.c_str(), msg.size(), 0);
 }
 
-void Server::sendRaw(int fd, const std::string &msg) {
+void Server::sendRaw(int fd, const std::string &msg)
+{
     ::send(fd, msg.c_str(), msg.size(), 0);
 }
 
-void Server::broadcastChannel(Channel *ch, const std::string &msg, Client *exclude) {
+void Server::broadcastChannel(Channel *ch, const std::string &msg, Client *exclude)
+{
     const std::set<Client *> &members = ch->getClients();
     for (std::set<Client *>::const_iterator it = members.begin(); it != members.end(); ++it)
-        if (*it != exclude) sendRaw((*it)->getFd(), msg);
+        if (*it != exclude)
+            sendRaw((*it)->getFd(), msg);
 }
 
-void Server::sendNames(Client *c, Channel *ch) {
+void Server::sendNames(Client *c, Channel *ch)
+{
     std::string list;
     const std::set<Client *> &members = ch->getClients();
-    for (std::set<Client *>::const_iterator it = members.begin(); it != members.end(); ++it) {
+    for (std::set<Client *>::const_iterator it = members.begin(); it != members.end(); ++it)
+    {
         if (!list.empty()) list += " ";
         if (ch->isOperator(*it)) list += "@";
         list += (*it)->getNick();
@@ -197,7 +271,8 @@ void Server::sendNames(Client *c, Channel *ch) {
     sendNum(c, RPL_ENDOFNAMES, ch->getName() + " :End of /NAMES list");
 }
 
-void Server::tryRegister(Client *c) {
+void Server::tryRegister(Client *c)
+{
     if (c->isRegistered() || !c->isAuthenticated()) return;
     if (c->getNick() == "*" || c->getUser().empty()) return;
 
@@ -206,34 +281,30 @@ void Server::tryRegister(Client *c) {
     sendNum(c, RPL_YOURHOST, ":Your host is " SERVER_NAME);
 }
 
-void Server::removeClient(int fd) { _removeClient(fd); }
+// ─── Lookups ──────────────────────────────────────────────────────────────────
 
-Channel *Server::getOrCreateChannel(const std::string &name) {
+Channel *Server::getOrCreateChannel(const std::string &name)
+{
     if (_channels.find(name) == _channels.end())
         _channels[name] = new Channel(name);
     return _channels[name];
 }
 
-Channel *Server::findChannel(const std::string &name) {
+Channel *Server::findChannel(const std::string &name)
+{
     std::map<std::string, Channel *>::iterator it = _channels.find(name);
     return it == _channels.end() ? NULL : it->second;
 }
 
-void Server::removeChannelIfEmpty(const std::string &name) {
-    std::map<std::string, Channel *>::iterator it = _channels.find(name);
-    if (it != _channels.end() && it->second->isEmpty()) {
-        delete it->second;
-        _channels.erase(it);
-    }
-}
-
-Client *Server::findByNick(const std::string &nick) {
+Client *Server::findByNick(const std::string &nick)
+{
     for (std::map<int, Client *>::iterator it = _clients.begin(); it != _clients.end(); ++it)
         if (it->second->getNick() == nick) return it->second;
     return NULL;
 }
 
-std::vector<Channel *> Server::clientChannels(Client *c) {
+std::vector<Channel *> Server::clientChannels(Client *c)
+{
     std::vector<Channel *> out;
     for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
         if (it->second->hasClient(c)) out.push_back(it->second);
