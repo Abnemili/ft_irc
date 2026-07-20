@@ -6,6 +6,9 @@
 
 class Client;
 
+// understanding chanle
+
+
 class Channel
 {
 	private :

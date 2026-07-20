@@ -107,3 +107,26 @@ make
 make re
 
 ./ircserv 6667 secret
+
+
+# NOTES
+
+- the listener + 5 clients : what is the form of that litener 
+
+
+Questios :
+
+you said : Why SIGPIPE is ignored: If a client forcefully closes their terminal while you are halfway through sending data to them, the OS sends your server a SIGPIPE signal. By default, this kills your server instantly. SIG_IGN keeps your server alive. (then should we keep it alive or kill it)
+
+what do we mean by makeing a socket non-blocking or what is this non-blocking thing in genral
+
+Why we write these lines:
+sockaddr_in addr;: This is a built-in operating system structure designed specifically to hold IPv4 internet addresses.
+
+std::memset(&addr, 0, sizeof(addr));: This completely clears out the structure with zeros. Because it's created on the stack, it contains random memory garbage. Clearing it ensures the OS won't read junk data and glitch out.
+
+addr.sin_family = AF_INET;: Re-confirms that this address card is configured for IPv4 rules.
+
+addr.sin_addr.s_addr = INADDR_ANY;: This tells the server to listen on every single network interface card on your computer. If your computer is connected to both Wi-Fi and Ethernet, it will accept IRC clients knocking on both connections.
+
+addr.sin_port = htons(_port);: Host-to-Network-Short. Your computer's CPU reads integers in a format (Little-Endian) that is reversed from how internet routers pass data across network cables (Big-Endian). htons() flips your port number (like 6667) into the universal network byte order format.
