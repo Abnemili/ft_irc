@@ -81,3 +81,74 @@ Server::~Server() {
 
     std::cout << "[Server] Offline, All resources cleared cleanly" << std::endl;
 }
+
+
+
+// the core engine of the server 
+void Server::run()
+{
+    while (n_runing)
+    {
+        int ret = poll(&_pollfds[0], _pollfds.size(), 100);
+        if (ret < 0)
+        {
+            if (errno == EINTR) continue;
+            break;
+        }
+        for (size_t i = 0; i < _pollfds.size(); ++i)
+        {
+            if (!(_pollfds[i].revents & POLLIN))
+                continue;
+            // check wheter its anew connection or incoming data
+            if (_pollfds[i].fd == _serverFd)
+                _acceptClient();
+            else
+                _handleClient(_pollfds[i].fd);
+        }
+    }
+    std::cout << "\n[server] shutdown\n";
+}
+
+void Server::_acceptClient()
+{
+    sockaddr_in addr;
+    socklen_t   len = sizeof(addr);
+
+    int fd = accept(_serverFd, (sockaddr *)&addr, &len);
+    if (fd < 0)
+        return;
+
+    fcntl(fd, F_SETFL, O_NONBLOCK);
+    _clients[fd] = new Client(fd);
+
+    pollfd pfd = { fd, POLLIN, 0 };
+    _pollfds.push_back(pfd);
+
+    std::cout << "[Server] Connection ACCEPTED on socket fd " << fd << "\n";
+}
+
+void Server::_handleClient(int fd)
+{
+    char buf[512];
+    int  n = recv(fd, buf, sizeof(buf) - 1, 0);
+    if (n <= 0) {
+        _removeClient(fd);
+        return;
+    }
+
+    Client      *c    = _clients[fd];
+    std::string &rbuf = c->getBufferRef();
+
+    c->appendBuffer(std::string(buf, n));
+
+    size_t pos;
+    while ((pos = rbuf.find('\n')) != std::string::npos)
+    {
+        std::string line = rbuf.substr(0, pos);
+        rbuf.erase(0, pos + 1);
+        if (!line.empty())
+            _dispatch(c, Parser::parse(line));
+    }
+}
+
+
