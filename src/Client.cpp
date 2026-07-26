@@ -1,7 +1,7 @@
 #include "Client.hpp"
 
 Client::Client(int fd)
-    : _fd(fd), _nick("*"), _user(""), _realname(""),
-      _state(HANDSHAKE), _authenticated(false) {}
+    : fd(fd), nick("*"), user(""), realname(""),
+      state(HANDSHAKE), authenticated(false) {}
 
 Client::~Client() {}

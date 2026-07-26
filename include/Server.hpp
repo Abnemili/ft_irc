@@ -12,40 +12,41 @@
 
 #define SERVER_NAME "ircserv"
 
-class Server {
+class Server
+{
     private:
-        int                             _port;
-        int                             _serverFd;
-        std::string                     _password;
-        std::vector<pollfd>             _pollfds;
-        std::map<int, Client *>         _clients;
-        std::map<std::string, Channel*> _channels;
-    
-        void _acceptClient();
-        void _handleClient(int fd);
-        void _removeClient(int fd);
-        void _dispatch(Client *c, const Message &msg);
+        int                             port;
+        int                             serverFd;
+        std::string                     password;
+        std::vector<pollfd>             pollfds;
+        std::map<int, Client *>         clients;
+        std::map<std::string, Channel*> channels;
 
+        void acceptClient();
+        void handleClient(int fd);
+        void removeClient(int fd);
+        void dispatch(Client *client, const Message &msg);
 
     public:
         Server(int port, const std::string &password);
         ~Server();
         void run();
 
-        // Public helpers used by command files
-        void    sendNum(Client *c, const std::string &num, const std::string &rest);
-        void    sendRaw(int fd, const std::string &msg);
-        void    broadcastChannel(Channel *ch, const std::string &msg, Client *exclude = NULL);
-        void    sendNames(Client *c, Channel *ch);
-        void    tryRegister(Client *c);
+        // send helpers
+        void sendNum(Client *client, const std::string &num, const std::string &rest);
+        void sendRaw(int fd, const std::string &msg);
+        void tryRegister(Client *client);
 
-        Channel *getOrCreateChannel(const std::string &name);
-        Channel *findChannel(const std::string &name);
-        Client  *findByNick(const std::string &nick);
-        std::vector<Channel *> clientChannels(Client *c);
+        // lookup / channel helpers — defined in Helpers.cpp
+        void                   broadcastChannel(Channel *channel, const std::string &msg, Client *exclude = NULL);
+        void                   sendNames(Client *client, Channel *channel);
+        void                   removeChannelIfEmpty(const std::string &name);
+        Channel               *getOrCreateChannel(const std::string &name);
+        Channel               *findChannel(const std::string &name);
+        Client                *findByNick(const std::string &nick);
+        std::vector<Channel *> clientChannels(Client *client);
 
-        const std::string &getPassword() const { return _password; }
-
+        const std::string &getPassword() const { return password; }
 };
 
 #endif
