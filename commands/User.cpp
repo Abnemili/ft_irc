@@ -5,12 +5,12 @@ void cmdUser(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (c->isRegistered())
     {
-        s.sendNum(c, ERR_ALREADYREGISTRED, "Client Alreasy registered!");
+        s.sendNum(c, ERR_ALREADYREGISTRED, ": Client Already registered!");
         return ;
     }
     if (param.size() < 4)
     {
-        s.sendNum(c, ERR_NEEDMOREPARAMS, "Not enough parameters!");
+        s.sendNum(c, ERR_NEEDMOREPARAMS, "USER: Not enough parameters!");
         return ;
     }
     c->setUser(param[0]);

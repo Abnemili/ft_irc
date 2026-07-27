@@ -6,7 +6,7 @@ void cmdMode(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (param.empty())
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "not enough parameters!");
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "MODE: not enough parameters!");
 		return ;
 	}
 	std::string ch_name = param[0];
@@ -15,7 +15,7 @@ void cmdMode(Server &s, Client *c, const std::vector<std::string> &param)
 	Channel *chan = s.findChannel(ch_name);
 	if (!chan)
 	{
-		s.sendNum(c, ERR_NOSUCHCHANNEL, "channel not found!");
+		s.sendNum(c, ERR_NOSUCHCHANNEL, param[0] + ":No such channel");
 		return ;
 	}
 	if (param.size() == 1)
@@ -39,7 +39,7 @@ void cmdMode(Server &s, Client *c, const std::vector<std::string> &param)
 	}
 	if (!chan->isOperator(c))
 	{
-		s.sendNum(c, ERR_CHANOPRIVSNEEDED, "need operator privileges!");
+		s.sendNum(c, ERR_CHANOPRIVSNEEDED, param[0] + ":Need operator privileges");
 		return ;
 	}
 	std::string mode = param[1];

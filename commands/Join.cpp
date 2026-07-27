@@ -25,7 +25,7 @@ void cmdJoin(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (param.empty())
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "Not enough parmeteres!");
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "JOIN: Not enough parmeteres!");
 		return ;
 	}
 	std::vector<std::string> channelName = ft_split(param[0]);
@@ -44,7 +44,7 @@ void cmdJoin(Server &s, Client *c, const std::vector<std::string> &param)
 			key = "";
 		if (name.empty() || name[0] != '#')
 		{
-			s.sendNum(c, ERR_NOSUCHCHANNEL, "channel not found!");
+			s.sendNum(c, ERR_NOSUCHCHANNEL, name + ": Channel not found!");
 			continue ;
 		}
 		Channel *chan = s.getOrCreateChannel(name);
@@ -54,36 +54,36 @@ void cmdJoin(Server &s, Client *c, const std::vector<std::string> &param)
 		{
 			if (!chan->isInvited(c))
 			{
-				s.sendNum(c, ERR_INVITEONLYCHANNEL, "this is an invite only channel!");
+				s.sendNum(c, ERR_INVITEONLYCHANNEL, name + ": this is an invite only channel!");
 				continue ;
 			}
 
 		}
 		if (!chan->getKey().empty() && chan->getKey() != key)
 		{
-			s.sendNum(c, ERR_BADCHANNELKEY, "channel : missing or wrong key!");
+			s.sendNum(c, ERR_BADCHANNELKEY, name + ": Missing or wrong key!");
 			continue ;
 		}
 		if (chan->getLimit() > 0 && chan->clientCount() >= chan->getLimit())
 		{
-			s.sendNum(c, ERR_CHANNELISFULL, "the channel is full!");
+			s.sendNum(c, ERR_CHANNELISFULL, name + ": the channel is full!");
 			continue ;
 		}
 		chan->addClient(c);
 		chan->removeInvite(c);
 		if (chan->clientCount() == 1)
 			chan->addOperator(c);
-		std::string msg = ":" + c->getPrefix() + " JOIN " + name + "\r\n";
+		std::string msg = ":" + c->getPrefix() + " JOIN: " + name + "\r\n";
 		s.broadcastChannel(chan, msg, c);
 		s.sendRaw(c->getFd(), msg);
 		std::string topic = chan->getTopic();
 		if (!topic.empty())
 		{
-			s.sendNum(c, RPL_TOPIC, topic);
+			s.sendNum(c, RPL_TOPIC, name + ": " +topic);
 		}
 		else
 		{
-			s.sendNum(c, RPL_NOTOPIC, "No topic!");
+			s.sendNum(c, RPL_NOTOPIC, name + ": No topic!");
 		}
 		s.sendNames(c, chan);
 	}

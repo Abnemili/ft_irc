@@ -25,7 +25,7 @@ void cmdPart(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (param.empty())
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "not enough parameters!");
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "PART: Not enough parameters!");
 		return ;
 	}
 	std::vector<std::string> channelsNames = ft_split(param[0]);
@@ -34,12 +34,12 @@ void cmdPart(Server &s, Client *c, const std::vector<std::string> &param)
 		Channel *chan = s.findChannel(channelsNames[i]);
 		if (!chan)
 		{
-			s.sendNum(c, ERR_NOSUCHCHANNEL, "channel not found!");
+			s.sendNum(c, ERR_NOSUCHCHANNEL, channelsNames[i] + ": Channel not found!");
 			continue ;
 		}
 		if (!chan->hasClient(c))
 		{
-			s.sendNum(c, ERR_NOTONCHANNEL, "you're not in channel!");
+			s.sendNum(c, ERR_NOTONCHANNEL, channelsNames[i] + ": You're not in channel!");
 			continue ;
 		}
 		std::string msg;
