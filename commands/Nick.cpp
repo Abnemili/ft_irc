@@ -25,13 +25,13 @@ void cmdNick(Server &s, Client *c, const std::vector<std::string> &param)
 		s.tryRegister(c);
 	else
 	{
-		std::string msg = ":" + old_prefix + " NICK: " + nick + "\r\n";
+		std::string msg = ":" + old_prefix + " NICK " + nick + "\r\n";
 		std::set<int> notified;
 		std::vector<Channel *> channels = s.clientChannels(c);
 		for (size_t i = 0; i < channels.size(); i++)
 		{
 			const std::set<Client*> &clients = channels[i]->getClients();
-			for (std::set<Client*>::iterator it = clients.begin(); it != clients.end(); i++)
+			for (std::set<Client*>::iterator it = clients.begin(); it != clients.end(); ++it)
 			{
 				if (notified.insert((*it)->getFd()).second)
 					s.sendRaw((*it)->getFd(), msg);

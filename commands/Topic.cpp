@@ -12,12 +12,12 @@ void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param)
 	Channel *chan = s.findChannel(ch_name);
 	if (!chan)
 	{
-		s.sendNum(c, ERR_NOSUCHCHANNEL, ch_name + ": Channel not found!");
+		s.sendNum(c, ERR_NOSUCHCHANNEL, ch_name + " : Channel not found!");
 		return ;
 	}
 	if (!chan->hasClient(c))
 	{
-		s.sendNum(c, ERR_NOTONCHANNEL, ch_name + ": you're not in channel!");
+		s.sendNum(c, ERR_NOTONCHANNEL, ch_name + " : you're not in channel!");
 		return ;
 	}
 	if (param.size() == 1)
@@ -25,12 +25,12 @@ void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param)
 		std::string topic = chan->getTopic();
 		if (topic.empty())
 		{
-			s.sendNum(c, RPL_NOTOPIC, ch_name + ": there is no topic");
+			s.sendNum(c, RPL_NOTOPIC, ch_name + " :there is no topic");
 			return ;
 		}
 		else
 		{
-			s.sendNum(c, RPL_TOPIC, ch_name + ": " + topic);
+			s.sendNum(c, RPL_TOPIC, ch_name + " :" + topic);
 			return ;
 		}
 	}
@@ -38,7 +38,7 @@ void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param)
 	{
 		if (chan->isTopicRestricted() && !chan->isOperator(c))
 		{
-			s.sendNum(c, ERR_CHANOPRIVSNEEDED, ch_name + ": need to be an operator!");
+			s.sendNum(c, ERR_CHANOPRIVSNEEDED, ch_name + " :need to be an operator!");
 			return ;
 		}
 		chan->setTopic(param[1]);

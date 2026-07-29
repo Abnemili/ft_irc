@@ -2,6 +2,7 @@
 #include "Client.hpp"
 #include "Channel.hpp"
 #include "Replies.hpp"
+#include <iostream>
 #include <set>
 
 
@@ -48,8 +49,10 @@ void Server::broadcastChannel(Channel *channel, const std::string &msg, Client *
 {
     const std::set<Client *> &members = channel->getClients();
     for (std::set<Client *>::const_iterator it = members.begin(); it != members.end(); ++it)
+    {
         if (*it != exclude)
             sendRaw((*it)->getFd(), msg);
+    }
 }
 
 void Server::sendNames(Client *client, Channel *channel)

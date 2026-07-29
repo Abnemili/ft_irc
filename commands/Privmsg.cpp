@@ -1,5 +1,6 @@
 #include "Commands.hpp"
 #include "Replies.hpp"
+#include <iostream>
 
 void cmdPrivmsg(Server &s, Client *c, const std::vector<std::string> &param)
 {

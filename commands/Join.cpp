@@ -73,17 +73,17 @@ void cmdJoin(Server &s, Client *c, const std::vector<std::string> &param)
 		chan->removeInvite(c);
 		if (chan->clientCount() == 1)
 			chan->addOperator(c);
-		std::string msg = ":" + c->getPrefix() + " JOIN: " + name + "\r\n";
+		std::string msg = ":" + c->getPrefix() + " JOIN " + name + "\r\n";
 		s.broadcastChannel(chan, msg, c);
 		s.sendRaw(c->getFd(), msg);
 		std::string topic = chan->getTopic();
 		if (!topic.empty())
 		{
-			s.sendNum(c, RPL_TOPIC, name + ": " +topic);
+			s.sendNum(c, RPL_TOPIC, name + " :" +topic);
 		}
 		else
 		{
-			s.sendNum(c, RPL_NOTOPIC, name + ": No topic!");
+			s.sendNum(c, RPL_NOTOPIC, name + " :No topic!");
 		}
 		s.sendNames(c, chan);
 	}
