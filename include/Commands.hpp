@@ -16,5 +16,7 @@ void cmdKick(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdInvite(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdMode(Server &s, Client *c, const std::vector<std::string> &param);
+void cmdNames(Server &s, Client *c, const std::vector<std::string> &param);
+void cmdWho(Server &s, Client *c, const std::vector<std::string> &param);
 
 #endif
