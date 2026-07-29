@@ -12,7 +12,6 @@ struct Message {
 
 class Parser {
 public:
-    // Parse one IRC line (without \r\n) into a Message
     static Message parse(const std::string &line);
 };
 

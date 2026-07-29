@@ -4,7 +4,6 @@
 #include "Replies.hpp"
 #include <set>
 
-// ─── Lookup helpers ───────────────────────────────────────────────────────────
 
 Channel *Server::getOrCreateChannel(const std::string &name)
 {
@@ -44,7 +43,6 @@ void Server::removeChannelIfEmpty(const std::string &name)
     }
 }
 
-// ─── Broadcast / Names ────────────────────────────────────────────────────────
 
 void Server::broadcastChannel(Channel *channel, const std::string &msg, Client *exclude)
 {
