@@ -11,6 +11,7 @@ void cmdNick(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdUser(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdJoin(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdPrivmsg(Server &s, Client *c, const std::vector<std::string> &param);
+void cmdNotice(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdPart(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdKick(Server &s, Client *c, const std::vector<std::string> &param);
 void cmdInvite(Server &s, Client *c, const std::vector<std::string> &param);

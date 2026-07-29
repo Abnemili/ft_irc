@@ -18,6 +18,7 @@ SRCS = main.cpp \
        commands/Invite.cpp \
        commands/Topic.cpp \
        commands/Mode.cpp \
+       commands/Who.cpp \
 
 OBJS = $(SRCS:.cpp=.o)
 INCS = -I include

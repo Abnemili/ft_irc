@@ -3,25 +3,38 @@
 #include "Channel.hpp"
 #include "Replies.hpp"
 #include <set>
+#include <cctype>
 
 
+std::string toIrcLower(const std::string &s)
+{
+    std::string out = s;
+    for (size_t i = 0; i < out.size(); ++i)
+        out[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(out[i])));
+    return out;
+}
+
+// Channels are keyed by their lowercased name, but keep the spelling used by
+// whoever created them for display.
 Channel *Server::getOrCreateChannel(const std::string &name)
 {
-    if (channels.find(name) == channels.end())
-        channels[name] = new Channel(name);
-    return channels[name];
+    std::string key = toIrcLower(name);
+    if (channels.find(key) == channels.end())
+        channels[key] = new Channel(name);
+    return channels[key];
 }
 
 Channel *Server::findChannel(const std::string &name)
 {
-    std::map<std::string, Channel *>::iterator it = channels.find(name);
+    std::map<std::string, Channel *>::iterator it = channels.find(toIrcLower(name));
     return it == channels.end() ? NULL : it->second;
 }
 
 Client *Server::findByNick(const std::string &nick)
 {
+    std::string key = toIrcLower(nick);
     for (std::map<int, Client *>::iterator it = clients.begin(); it != clients.end(); ++it)
-        if (it->second->getNick() == nick) return it->second;
+        if (toIrcLower(it->second->getNick()) == key) return it->second;
     return NULL;
 }
 
@@ -35,7 +48,7 @@ std::vector<Channel *> Server::clientChannels(Client *client)
 
 void Server::removeChannelIfEmpty(const std::string &name)
 {
-    std::map<std::string, Channel *>::iterator it = channels.find(name);
+    std::map<std::string, Channel *>::iterator it = channels.find(toIrcLower(name));
     if (it != channels.end() && it->second->isEmpty())
     {
         delete it->second;
@@ -65,4 +78,3 @@ void Server::sendNames(Client *client, Channel *channel)
     sendNum(client, RPL_NAMREPLY,   "= " + channel->getName() + " :" + list);
     sendNum(client, RPL_ENDOFNAMES, channel->getName() + " :End of /NAMES list");
 }
-

@@ -25,7 +25,7 @@ void cmdPart(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (param.empty())
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "PART: Not enough parameters!");
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "PART :Not enough parameters!");
 		return ;
 	}
 	std::vector<std::string> channelsNames = ft_split(param[0]);
@@ -34,21 +34,24 @@ void cmdPart(Server &s, Client *c, const std::vector<std::string> &param)
 		Channel *chan = s.findChannel(channelsNames[i]);
 		if (!chan)
 		{
-			s.sendNum(c, ERR_NOSUCHCHANNEL, channelsNames[i] + ": Channel not found!");
+			s.sendNum(c, ERR_NOSUCHCHANNEL, channelsNames[i] + " :No such channel!");
 			continue ;
 		}
 		if (!chan->hasClient(c))
 		{
-			s.sendNum(c, ERR_NOTONCHANNEL, channelsNames[i] + ": You're not in channel!");
+			s.sendNum(c, ERR_NOTONCHANNEL, chan->getName() + " :You're not in that channel!");
 			continue ;
 		}
-		std::string msg;
+		std::string reason = c->getNick();
 		if (param.size() > 1)
-			msg = ":" + c->getPrefix() + " PART " + channelsNames[i] + " :" + param[1] + "\r\n";
-		else
-			msg = ":" + c->getPrefix() + " PART " + channelsNames[i] + " :" + c->getNick() + "\r\n";
-		s.sendRaw(c->getFd(), msg);
-		s.broadcastChannel(chan, msg, c);
+		{
+			reason = param[1];
+			for (size_t j = 2; j < param.size(); j++)
+				reason += " " + param[j];
+		}
+		std::string name = chan->getName();
+		s.broadcastChannel(chan, ":" + c->getPrefix() + " PART " + name + " :" + reason + "\r\n");
 		chan->removeClient(c);
+		s.removeChannelIfEmpty(name);   // otherwise the channel keeps its modes forever
 	}
 }

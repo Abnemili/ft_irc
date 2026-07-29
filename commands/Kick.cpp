@@ -5,43 +5,46 @@ void cmdKick(Server &s, Client *c, const std::vector<std::string> &param)
 {
 	if (param.size() < 2)
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "KICK: not enough parameters!");
+		s.sendNum(c, ERR_NEEDMOREPARAMS, "KICK :Not enough parameters!");
 		return ;
 	}
-	std::string ch_name = param[0];
 	std::string cl_name = param[1];
-	Channel *chan = s.findChannel(ch_name);
+	Channel *chan = s.findChannel(param[0]);
 	if (!chan)
 	{
-		s.sendNum(c, ERR_NOSUCHCHANNEL, ch_name + ": Channel not found!");
+		s.sendNum(c, ERR_NOSUCHCHANNEL, param[0] + " :No such channel!");
 		return ;
 	}
+	std::string ch_name = chan->getName();
 	if (!chan->hasClient(c))
 	{
-		s.sendNum(c, ERR_NOTONCHANNEL, ch_name + ": you're not in channel!");
+		s.sendNum(c, ERR_NOTONCHANNEL, ch_name + " :You're not in that channel!");
 		return ;
 	}
 	if (!chan->isOperator(c))
 	{
-		s.sendNum(c, ERR_CHANOPRIVSNEEDED, ch_name + ": you're not an operator!");
+		s.sendNum(c, ERR_CHANOPRIVSNEEDED, ch_name + " :You're not a channel operator!");
 		return ;
 	}
 	Client *target = s.findByNick(cl_name);
 	if (!target)
 	{
-		s.sendNum(c, ERR_NOSUCHNICK, ch_name + ": client not found!");
+		s.sendNum(c, ERR_NOSUCHNICK, cl_name + " :No such nick!");
 		return ;
 	}
 	if (!chan->hasClient(target))
 	{
-		s.sendNum(c, ERR_USERNOTINCHANNEL, ch_name + ": user not in channel!");
+		s.sendNum(c, ERR_USERNOTINCHANNEL, target->getNick() + " " + ch_name + " :They aren't on that channel!");
 		return ;
 	}
-	std::string msg;
+	std::string reason = c->getNick();
 	if (param.size() > 2)
-		msg = ":" + c->getPrefix() + " KICK " + ch_name + " " + target->getNick() + " :" + param[2] + "\r\n";
-	else
-		msg = ":" + c->getPrefix() + " KICK " + ch_name + " " + target->getNick() + " :" + c->getNick() + "\r\n";
-	s.broadcastChannel(chan, msg);
+	{
+		reason = param[2];
+		for (size_t i = 3; i < param.size(); i++)
+			reason += " " + param[i];
+	}
+	s.broadcastChannel(chan, ":" + c->getPrefix() + " KICK " + ch_name + " " + target->getNick() + " :" + reason + "\r\n");
 	chan->removeClient(target);
+	s.removeChannelIfEmpty(ch_name);
 }

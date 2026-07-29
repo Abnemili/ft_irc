@@ -2,6 +2,7 @@
 
 Client::Client(int fd)
     : fd(fd), nick("*"), user(""), realname(""),
-      state(HANDSHAKE), authenticated(false) {}
+      recvBuf(""), sendBuf(""), quitMsg("Client exited"),
+      state(HANDSHAKE), authenticated(false), closing(false) {}
 
 Client::~Client() {}

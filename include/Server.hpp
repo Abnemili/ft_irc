@@ -12,6 +12,10 @@
 
 #define SERVER_NAME "ircserv"
 
+/* IRC nicknames and channel names are case-insensitive, so every lookup key
+   goes through this first. */
+std::string toIrcLower(const std::string &s);
+
 class Server
 {
     private:
@@ -25,6 +29,9 @@ class Server
         void acceptClient();
         void handleClient(int fd);
         void removeClient(int fd);
+        void flushClient(int fd);
+        void sweepClosing();
+        void markClosing(int fd);
         void dispatch(Client *client, const Message &msg);
 
     public:

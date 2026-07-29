@@ -1,38 +1,60 @@
 #include "Commands.hpp"
 #include "Replies.hpp"
 
-void cmdPrivmsg(Server &s, Client *c, const std::vector<std::string> &param)
+// PRIVMSG and NOTICE are the same routing logic; NOTICE must never generate a
+// reply of its own, so errors are suppressed for it.
+static void deliver(Server &s, Client *c, const std::vector<std::string> &param,
+                    const std::string &verb, bool quiet)
 {
-	if (param.size() < 2)
+	if (param.empty())
 	{
-		s.sendNum(c, ERR_NEEDMOREPARAMS, "PRIVMSG: Not enough parameters!");
+		if (!quiet) s.sendNum(c, ERR_NEEDMOREPARAMS, verb + " :No recipient given!");
 		return ;
 	}
-	std::string msg = ":" + c->getPrefix() + " PRIVMSG " + param[0] + " :" + param[1] + "\r\n";
-	std::string recv = param[0];
-	if (recv[0] == '#' || recv[0] == '&')
+	if (param.size() < 2)
 	{
-		Channel *chan = s.findChannel(recv);
+		if (!quiet) s.sendNum(c, ERR_NEEDMOREPARAMS, verb + " :No text to send!");
+		return ;
+	}
+	// Without a leading ':' the text arrives split across params; keep all of it.
+	std::string text = param[1];
+	for (size_t i = 2; i < param.size(); i++)
+		text += " " + param[i];
+
+	const std::string &target = param[0];
+	if (target[0] == '#' || target[0] == '&')
+	{
+		Channel *chan = s.findChannel(target);
 		if (!chan)
 		{
-			s.sendNum(c, ERR_NOSUCHCHANNEL, recv + ": Channel not found!");
+			if (!quiet) s.sendNum(c, ERR_NOSUCHCHANNEL, target + " :No such channel!");
 			return ;
 		}
 		if (!chan->hasClient(c))
 		{
-			s.sendNum(c, ERR_CANNOTSENDTOCHAN, recv + ": can't send in this channel!");
+			if (!quiet) s.sendNum(c, ERR_CANNOTSENDTOCHAN, chan->getName() + " :Cannot send to channel!");
 			return ;
 		}
-		s.broadcastChannel(chan, msg, c);
+		s.broadcastChannel(chan, ":" + c->getPrefix() + " " + verb + " " + chan->getName() + " :" + text + "\r\n", c);
 	}
 	else
 	{
-		Client *target = s.findByNick(recv);
-		if (!target)
+		Client *dest = s.findByNick(target);
+		if (!dest)
 		{
-			s.sendNum(c, ERR_NOSUCHNICK, recv + ": Client not found!");
+			if (!quiet) s.sendNum(c, ERR_NOSUCHNICK, target + " :No such nick!");
 			return ;
 		}
-		s.sendRaw(target->getFd(), msg);
+		s.sendRaw(dest->getFd(), ":" + c->getPrefix() + " " + verb + " " + dest->getNick() + " :" + text + "\r\n");
 	}
+}
+
+void cmdPrivmsg(Server &s, Client *c, const std::vector<std::string> &param)
+{
+	deliver(s, c, param, "PRIVMSG", false);
+}
+
+void cmdNotice(Server &s, Client *c, const std::vector<std::string> &param)
+{
+	deliver(s, c, param, "NOTICE", true);
 }
