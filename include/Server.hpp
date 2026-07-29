@@ -32,12 +32,10 @@ class Server
         ~Server();
         void run();
 
-        // send helpers
         void sendNum(Client *client, const std::string &num, const std::string &rest);
         void sendRaw(int fd, const std::string &msg);
         void tryRegister(Client *client);
 
-        // lookup / channel helpers — defined in Helpers.cpp
         void                   broadcastChannel(Channel *channel, const std::string &msg, Client *exclude = NULL);
         void                   sendNames(Client *client, Channel *channel);
         void                   removeChannelIfEmpty(const std::string &name);

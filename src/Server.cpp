@@ -13,7 +13,6 @@
 static bool g_running = true;
 static void sigHandler(int) { g_running = false; }
 
-// ─── Constructor / Destructor ─────────────────────────────────────────────────
 
 Server::Server(int serverPort, const std::string &serverPassword)
     : port(serverPort), serverFd(-1), password(serverPassword)
@@ -56,7 +55,6 @@ Server::~Server()
     close(serverFd);
 }
 
-// ─── Main loop ────────────────────────────────────────────────────────────────
 
 void Server::run()
 {
@@ -80,13 +78,13 @@ void Server::run()
     std::cout << "\n[server] shutdown\n";
 }
 
-// ─── Connection management ────────────────────────────────────────────────────
 
 void Server::acceptClient()
 {
     sockaddr_in addr;
     socklen_t   len = sizeof(addr);
 
+    std::memset(&addr, 0, sizeof(addr));
     int fd = accept(serverFd, (sockaddr *)&addr, &len);
     if (fd < 0) return;
 
@@ -154,7 +152,6 @@ void Server::handleClient(int fd)
     }
 }
 
-// ─── Dispatch ─────────────────────────────────────────────────────────────────
 
 void Server::dispatch(Client *client, const Message &msg)
 {
@@ -165,7 +162,7 @@ void Server::dispatch(Client *client, const Message &msg)
         std::cout << " " << msg.params[i];
     std::cout << "\n";
 
-    const std::string              &cmd    = msg.command;
+    const std::string              &cmd    = msg.command; 
     const std::vector<std::string> &params = msg.params;
 
     // pre-registration commands
@@ -186,7 +183,6 @@ void Server::dispatch(Client *client, const Message &msg)
         return;
     }
 
-    // registration gate
     if (!client->isRegistered())
     {
         sendNum(client, ERR_NOTREGISTERED, "* :You have not registered");
@@ -236,7 +232,6 @@ void Server::dispatch(Client *client, const Message &msg)
         sendNum(client, ERR_UNKNOWNCOMMAND, client->getNick() + " " + cmd + " :Unknown command");
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 void Server::sendNum(Client *client, const std::string &num, const std::string &rest)
 {

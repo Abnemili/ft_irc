@@ -67,3 +67,4 @@ void Server::sendNames(Client *client, Channel *channel)
     sendNum(client, RPL_NAMREPLY,   "= " + channel->getName() + " :" + list);
     sendNum(client, RPL_ENDOFNAMES, channel->getName() + " :End of /NAMES list");
 }
+
