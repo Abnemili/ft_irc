@@ -1,0 +1,7 @@
+# build artifacts
+*.o
+ircserv
+
+# stress test output
+stress_server.log
+__pycache__/
