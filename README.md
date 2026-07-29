@@ -1,14 +1,33 @@
-# ft_irc — IRC Server in C++98
+*This project has been created as part of the 42 curriculum by [abnemili], [mel-ouaj].*
 
-An IRC server built from scratch in C++98 as part of the 42 curriculum.
-Connect any standard IRC client (WeeChat, HexChat, LimeChat) to your server and chat in real time.
+# ft_irc — IRC Server
+
+## Description
+
+ft_irc is a fully functional IRC (Internet Relay Chat) server written in C++98. The goal is to implement a real TCP/IP server that behaves like an actual IRC server — multiple clients can connect simultaneously, authenticate, join channels, send messages, and interact using standard IRC commands.
+
+The server is built around a single `poll()` call that watches all connected file descriptors at once, allowing the server to handle many clients without threads or forking. It is fully compatible with standard IRC clients such as HexChat and WeeChat.
+
+Key features:
+- Multi-client support with no blocking
+- Full client registration flow (PASS, NICK, USER)
+- Public channel messaging with broadcast to all members
+- Private messaging between users
+- Channel operator system with KICK, INVITE, TOPIC, and MODE commands
+- MODE flags: invite-only (+i), topic restriction (+t), channel password (+k), operator (+o), user limit (+l)
+- Clean shutdown on SIGINT and SIGTERM
 
 ---
 
-## Usage
+## Instructions
 
+**Compilation**
 ```bash
 make
+```
+
+**Run the server**
+```bash
 ./ircserv <port> <password>
 ```
 
@@ -17,96 +36,48 @@ Example:
 ./ircserv 6667 secret
 ```
 
----
-
-## What it does
-
-This server handles multiple clients simultaneously using a single poll() call and non-blocking sockets. No threads, no forking — just one loop watching all connections at once.
-
-Clients must authenticate with PASS, then set a nickname with NICK and a username with USER before they can do anything else. Once registered they can join channels, send messages, and use operator commands.
-
----
-
-## Commands
-
-**Registration**
-- PASS — authenticate with the server password
-- NICK — set or change your nickname
-- USER — set your username and realname
-
-**Messaging**
-- PRIVMSG — send a message to a user or channel
-
-**Channels**
-- JOIN — join or create a channel
-- PART — leave a channel
-- QUIT — disconnect from the server
-
-**Operator only**
-- KICK — eject a user from the channel
-- INVITE — invite a user to the channel
-- TOPIC — view or change the channel topic
-- MODE — change channel settings:
-  - +i : invite-only channel
-  - +t : only operators can change the topic
-  - +k : set or remove a channel password
-  - +o : give or take operator privileges
-  - +l : set or remove a user limit
-
----
-
-## Quick test with netcat
-
+**Connect with netcat (raw testing)**
 ```bash
-nc 127.0.0.1 6667
+nc -C 127.0.0.1 6667
 PASS secret
 NICK alice
 USER alice 0 * :Alice
 JOIN #general
-PRIVMSG #general :hello world
+PRIVMSG #general :hello
 ```
 
-## Quick test with WeeChat
-
+**Connect with HexChat**
 ```
-/server add local 127.0.0.1/6667 -password=secret -notls
-/connect local
+Add network → Server: 127.0.0.1/6667 → Password: secret
 /join #general
 ```
 
----
-
-## Project structure
-
-```
-ft_irc/
-├── Makefile
-├── main.cpp
-├── include/
-│   ├── Server.hpp
-│   ├── Client.hpp
-│   ├── Channel.hpp
-│   ├── Parser.hpp
-│   ├── Commands.hpp
-│   ├── Helpers.hpp
-│   └── Replies.hpp
-├── src/
-│   ├── Server.cpp
-│   ├── Helpers.cpp
-│   ├── Client.cpp
-│   ├── Channel.cpp
-│   └── Parser.cpp
-└── commands/
-    ├── Pass.cpp   Nick.cpp   User.cpp
-    ├── Join.cpp   Part.cpp   Privmsg.cpp
-    ├── Kick.cpp   Invite.cpp Topic.cpp
-    └── Mode.cpp
+**Cleanup**
+```bash
+make clean   # remove object files
+make fclean  # remove object files and binary
+make re      # full recompile
 ```
 
 ---
 
-## Signals
+## Resources
 
-- CTRL+C — clean shutdown
-- CTRL+Z — process suspends and resumes cleanly
-- SIGPIPE — ignored so the server never crashes on a dead client
+**RFC & Protocol**
+- [RFC 1459 — Internet Relay Chat Protocol](https://datatracker.ietf.org/doc/html/rfc1459) — the original IRC specification
+- [Modern IRC Client Protocol](https://modern.ircdocs.horse/) — cleaner and more up to date reference
+- [Chirc — IRC project from University of Chicago](http://chi.cs.uchicago.edu/chirc/index.html) — excellent guided breakdown of IRC server implementation
+
+**Networking**
+- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — the definitive guide to sockets in C/C++, covers poll(), recv(), send(), bind(), and more
+- [Linux man pages — poll(2)](https://man7.org/linux/man-pages/man2/poll.2.html)
+- [Linux man pages — socket(2)](https://man7.org/linux/man-pages/man2/socket.2.html)
+
+**How AI was used**
+
+Claude (Anthropic) was used throughout this project for the following tasks:
+- Generating the initial project file structure and roadmap
+- Explaining low-level networking concepts (poll multiplexing, TCP stream buffering, non-blocking I/O)
+
+AI was used as a learning and productivity tool. All code was reviewed, understood, and validated by the team before being committed.
+
