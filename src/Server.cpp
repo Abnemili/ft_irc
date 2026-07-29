@@ -198,8 +198,6 @@ void Server::dispatch(Client *client, const Message &msg)
 	else if (cmd == "INVITE")  cmdInvite(*this, client, params);
 	else if (cmd == "TOPIC")   cmdTopic(*this, client, params);
 	else if (cmd == "MODE")    cmdMode(*this, client, params);
-	else if (cmd == "NAMES")   cmdNames(*this, client, params);
-	else if (cmd == "WHO")     cmdWho(*this, client, params);
 	else
 		sendNum(client, ERR_UNKNOWNCOMMAND, client->getNick() + " " + cmd + " :Unknown command");
 }

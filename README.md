@@ -36,14 +36,11 @@ Clients must authenticate with PASS, then set a nickname with NICK and a usernam
 
 **Messaging**
 - PRIVMSG — send a message to a user or channel
-- NOTICE — same as PRIVMSG but no automatic replies
 
 **Channels**
 - JOIN — join or create a channel
 - PART — leave a channel
 - QUIT — disconnect from the server
-- NAMES — list users in a channel
-- WHO — get info about channel members
 
 **Operator only**
 - KICK — eject a user from the channel
