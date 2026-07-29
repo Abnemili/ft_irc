@@ -34,7 +34,7 @@ void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param)
 			return ;
 		}
 	}
-	if (param.size() == 2)
+	if (param.size() >= 2)
 	{
 		if (chan->isTopicRestricted() && !chan->isOperator(c))
 		{
