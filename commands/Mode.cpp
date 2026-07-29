@@ -29,7 +29,7 @@ void cmdMode(Server &s, Client *c, const std::vector<std::string> &param)
 			flags.append("t");
 		if (chan->isInviteOnly())
 			flags.append("i");
-		s.sendRaw(c->getFd(), "ircserv 324 " + c->getNick() + " " + ch_name + " " + flags + "\r\n");
+		s.sendRaw(c->getFd(), ":ircserv 324 " + c->getNick() + " " + ch_name + " " + flags + "\r\n");
 		return ;
 	}
 	if (!chan->hasClient(c))
@@ -86,7 +86,7 @@ void cmdMode(Server &s, Client *c, const std::vector<std::string> &param)
 				if (adding && indx < param.size())
 				{
 					std::istringstream temp(param[indx]);
-					int res;
+					int res = 0; // C++98 leaves res untouched when >> fails
 					temp >> res;
 					chan->setLimit(res);
 					args += " " +param[indx];

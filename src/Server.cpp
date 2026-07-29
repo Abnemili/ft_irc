@@ -149,6 +149,10 @@ void Server::handleClient(int fd)
 		rbuf.erase(0, pos + 1);
 		if (!line.empty())
 			dispatch(client, Parser::parse(line));
+		// dispatch() can destroy this client (QUIT), and rbuf points into it,
+		// so stop reading the buffer once the client is gone.
+		if (clients.find(fd) == clients.end())
+			return;
 	}
 }
 

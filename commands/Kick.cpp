@@ -44,4 +44,6 @@ void cmdKick(Server &s, Client *c, const std::vector<std::string> &param)
 		msg = ":" + c->getPrefix() + " KICK " + ch_name + " " + target->getNick() + " :" + c->getNick() + "\r\n";
 	s.broadcastChannel(chan, msg);
 	chan->removeClient(target);
+	// Same as PART: an emptied channel must not keep its modes alive.
+	s.removeChannelIfEmpty(ch_name);
 }

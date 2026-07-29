@@ -41,8 +41,13 @@ void cmdTopic(Server &s, Client *c, const std::vector<std::string> &param)
 			s.sendNum(c, ERR_CHANOPRIVSNEEDED, ch_name + " :need to be an operator!");
 			return ;
 		}
-		chan->setTopic(param[1]);
-		std::string msg = ":" + c->getPrefix() + " TOPIC " + ch_name + " :" + param[1] + "\r\n";
+		// A topic typed without a leading ':' arrives split over several params,
+		// so keep everything from param[1] on instead of only the first word.
+		std::string topic = param[1];
+		for (size_t i = 2; i < param.size(); i++)
+			topic += " " + param[i];
+		chan->setTopic(topic);
+		std::string msg = ":" + c->getPrefix() + " TOPIC " + ch_name + " :" + topic + "\r\n";
 		s.broadcastChannel(chan, msg);
 	}
 }

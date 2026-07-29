@@ -50,5 +50,8 @@ void cmdPart(Server &s, Client *c, const std::vector<std::string> &param)
 		s.sendRaw(c->getFd(), msg);
 		s.broadcastChannel(chan, msg, c);
 		chan->removeClient(c);
+		// Drop the channel once the last member leaves, otherwise its modes
+		// (+k, +i, +l) survive and lock out the next person who joins.
+		s.removeChannelIfEmpty(channelsNames[i]);
 	}
 }
